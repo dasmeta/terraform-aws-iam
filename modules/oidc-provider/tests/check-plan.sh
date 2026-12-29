@@ -13,7 +13,9 @@ terraform test -filter=tests/provider.tftest.hcl -verbose -json |
 
     (changes_for("initial") | only_provider("create") and .[0].change.after_unknown.thumbprint_list == true)
     and (changes_for("repeat") | only_provider("no-op"))
+    and (changes_for("rotate_thumbprints") | only_provider("update"))
+    and (changes_for("omit_existing_thumbprints") | only_provider("no-op"))
   ' >/dev/null || {
-    echo "Expected one provider with computed thumbprints, then a no-op plan." >&2
+    echo "Unexpected provider count, TLS defaults or lifecycle actions. Inspect terraform test -verbose." >&2
     exit 1
   }

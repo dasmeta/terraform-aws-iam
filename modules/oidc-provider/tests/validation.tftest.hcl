@@ -140,3 +140,45 @@ run "reject_too_many_thumbprints" {
   }
   expect_failures = [var.thumbprint_list]
 }
+
+run "reject_empty_client" {
+  command = plan
+  variables {
+    client_id_list = [""]
+  }
+  expect_failures = [var.client_id_list]
+}
+
+run "reject_padded_client" {
+  command = plan
+  variables {
+    client_id_list = ["sts.amazonaws.com "]
+  }
+  expect_failures = [var.client_id_list]
+}
+
+run "reject_invalid_escape" {
+  command = plan
+  variables {
+    issuer_url = "https://issuer.example.org/clusters/%zz"
+  }
+  expect_failures = [var.issuer_url]
+}
+
+run "accept_upper_limits" {
+  command = plan
+  variables {
+    issuer_url      = format("https://issuer.example.org/%0228d", 0)
+    client_id_list  = [for i in range(100) : format("%0255d", i)]
+    thumbprint_list = [for i in range(5) : sha1(tostring(i))]
+  }
+
+  assert {
+    condition = (
+      length(aws_iam_openid_connect_provider.this.url) == 255 &&
+      length(aws_iam_openid_connect_provider.this.client_id_list) == 100 &&
+      length(aws_iam_openid_connect_provider.this.thumbprint_list) == 5
+    )
+    error_message = "Accept the maximum issuer length, client ID count and length, and thumbprint count."
+  }
+}

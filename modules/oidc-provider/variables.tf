@@ -1,6 +1,6 @@
 variable "issuer_url" {
-  description = "Exact HTTPS issuer URL from the token's iss claim, including any path."
   type        = string
+  description = "Exact HTTPS issuer URL from the token's iss claim, including any path."
   nullable    = false
 
   validation {
@@ -18,8 +18,8 @@ variable "issuer_url" {
 }
 
 variable "client_id_list" {
-  description = "Explicit set of allowed client IDs (audiences)."
   type        = set(string)
+  description = "Explicit set of allowed client IDs (audiences)."
   nullable    = false
 
   validation {
@@ -35,9 +35,9 @@ variable "client_id_list" {
 }
 
 variable "thumbprint_list" {
-  description = "Optional certificate thumbprints. Omit to let IAM retrieve the thumbprint on creation."
   type        = list(string)
   default     = null
+  description = "Optional certificate thumbprints. Omit to let IAM retrieve the thumbprint on creation."
 
   validation {
     condition = var.thumbprint_list == null ? true : (
@@ -49,8 +49,8 @@ variable "thumbprint_list" {
 }
 
 variable "tags" {
-  description = "Tags for the IAM OIDC provider."
   type        = map(string)
   default     = {}
+  description = "Tags for the IAM OIDC provider."
   nullable    = false
 }

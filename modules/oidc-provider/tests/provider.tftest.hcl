@@ -55,21 +55,57 @@ run "repeat" {
   }
 }
 
-run "explicit_thumbprints" {
+run "set_thumbprint" {
+  command = apply
+
+  variables {
+    thumbprint_list = [sha1("test-current")]
+  }
+
+  assert {
+    condition     = aws_iam_openid_connect_provider.this.thumbprint_list == var.thumbprint_list
+    error_message = "An explicit thumbprint must reach the provider."
+  }
+}
+
+run "rotate_thumbprints" {
   command = plan
 
   variables {
-    issuer_url      = "https://issuer.example.org"
-    client_id_list  = ["example-client"]
     thumbprint_list = [sha1("test-current"), sha1("test-next")]
   }
 
   assert {
     condition = (
       aws_iam_openid_connect_provider.this.thumbprint_list == var.thumbprint_list &&
+      output.provider_arn == run.registration.provider_arn
+    )
+    error_message = "Rotation must keep the provider and allow both thumbprints."
+  }
+}
+
+run "omit_existing_thumbprints" {
+  command = plan
+
+  assert {
+    condition     = aws_iam_openid_connect_provider.this.thumbprint_list == tolist([sha1("test-current")])
+    error_message = "Omission must preserve the existing thumbprint."
+  }
+}
+
+run "host_only" {
+  command = plan
+
+  variables {
+    issuer_url     = "https://issuer.example.org"
+    client_id_list = ["example-client"]
+  }
+
+  assert {
+    condition = (
       aws_iam_openid_connect_provider.this.client_id_list == toset(["example-client"]) &&
       output.condition_key_prefix == "issuer.example.org"
     )
-    error_message = "Support certificate rotation and do not inject a default audience."
+    error_message = "Do not append a path or inject a default audience."
   }
 }

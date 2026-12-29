@@ -8,3 +8,5 @@ Run in order. Paths below are relative to modules/oidc-provider unless specified
 - [x] T004 [US2] Exercise invalid inputs and certificate overrides in tests/ and validate them in variables.tf.
 - [x] T005 Add examples/basic, README.md, repository navigation, CHANGELOG.md and focused test CI.
 - [x] T006 Format, validate, inspect plans and verify discovery and repeatability before review.
+- [x] T007 [US2] Isolate thumbprint rotation, check retained state and exercise input limits in tests/.
+- [x] T008 Align variable declarations with the module standards and recheck the provider floor and current release.

@@ -28,3 +28,10 @@ Its root CI path misses submodule tests. Add an isolated credential-free test
 job to the existing test workflow. Add an independent numbered example, native
 tests, a README link and an Unreleased Added entry for external issuer registration.
 Use mock state for repeatability and check real provider planning offline.
+
+## Review verification
+
+Keep the issuer and client IDs fixed during thumbprint rotation. Check the
+planned action and ARN, then check omission against an existing thumbprint.
+Use a separate plan for the host-only, non-STS case. Verify both ends of the
+supported input ranges and keep the public module interface unchanged.
