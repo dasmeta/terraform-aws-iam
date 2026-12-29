@@ -1,0 +1,43 @@
+# V1 proposal for review. Guidance for the released interface, outside the v1.4.0 tag.
+kind: module-instructions
+id: iam-oidc-provider
+status: draft
+intent: Manage one approved IAM issuer registration per account.
+module:
+  source: dasmeta/iam/aws//modules/oidc-provider
+  version: "1.4.0"
+  revision: 9e91a538cb26023a1652a709fcb1aad4c65cf4c9
+guidance: README.md
+applicability: Existing HTTPS issuer with independently verified discovery and public keys.
+required_context: [account, registration_inventory, state_owner, dependent_consumers]
+inputs:
+  issuer_url: Preserve the exact approved issuer including path case and trailing slash.
+  client_id_list: Supply the complete approved audience set.
+  tags: Optional caller metadata.
+  thumbprint_list: Optional fingerprints governed by the certificate policy.
+constraints:
+  - Stop on incomplete inventory, conflicting ownership or an unexpected deletion.
+  - Keep role trust, issuer migration and workload authorization outside this operation.
+operations:
+  create:
+    when: Confirmed absent in both IAM and state.
+    expect: One registration created in scope with no unrelated changes.
+  reuse:
+    when: Compatible registration with verified ownership.
+    expect: Use the owner's handoff without creating a second state binding.
+  import:
+    when: Confirmed unmanaged and explicitly approved for adoption.
+    expect: Match existing settings, import by ARN and require a clean plan before updates.
+  update:
+    when: Same managed issuer with approved settings changes.
+    expect: Only the reviewed in-place delta after accounting for every consumer.
+  replace:
+    when: Issuer identity changes.
+    expect: Stop and request a reviewed migration and restoration plan.
+verification:
+  - Check provider_arn, exact issuer, audiences, tags and certificate policy against observed state.
+  - Verify condition_key_prefix retains the path and the repeat plan has no unexpected edits.
+recovery:
+  - Reconcile partial state before retry. Preserve shared registrations and correct mistaken bindings with the owner.
+  - Review prior values before restoration. Omitting thumbprints cannot reset saved values.
+  - Require explicit removal approval and verified absence of dependents before deleting a new registration.

@@ -47,6 +47,10 @@ not clear saved values or ask IAM to retrieve a fresh thumbprint.
 
 ## Delivery decisions for v1.4.0
 
+[Proposed V1 YAML](delivery.yaml) illustrates the same decisions across
+different caller layouts. The draft describes the released interface and
+requires review before use.
+
 Start here when the requested outcome is one IAM registration for an approved
 issuer in one account. For example, the [basic caller](examples/basic/1-example.tf)
 supplies a path-based URL and one audience. The same inputs can lead to

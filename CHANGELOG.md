@@ -4,7 +4,7 @@
 
 ### Changed
 
-- `modules/oidc-provider` documents [delivery decisions](modules/oidc-provider/README.md#delivery-decisions-for-v140), expected plans and recovery for the v1.4.0 interface. ([#13](https://github.com/dasmeta/terraform-aws-iam/pull/13))
+- `modules/oidc-provider` documents [delivery decisions](modules/oidc-provider/README.md#delivery-decisions-for-v140), expected plans and recovery for the v1.4.0 interface, with a [proposed YAML representation](modules/oidc-provider/delivery.yaml). ([#13](https://github.com/dasmeta/terraform-aws-iam/pull/13))
 
 ### Added
 
