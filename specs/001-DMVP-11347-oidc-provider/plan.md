@@ -35,3 +35,11 @@ Keep the issuer and client IDs fixed during thumbprint rotation. Check the
 planned action and ARN, then check omission against an existing thumbprint.
 Use a separate plan for the host-only, non-STS case. Verify both ends of the
 supported input ranges and keep the public module interface unchanged.
+
+## Delivery guidance follow-up
+
+Use the existing [registration contract](contracts/registration.md) and
+lifecycle tests to document how a consumer chooses a safe action. This
+documentation-only revision covers the v1.4.0 interface. Check the guide
+against the inputs, outputs and mock plans. Reopen specification and task
+planning if the interface, lifecycle or test behavior needs to change.

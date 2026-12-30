@@ -45,6 +45,66 @@ their hosts or certificates differ. During rotation include the current and
 new values until the transition is complete. Removing the input later does
 not clear saved values or ask IAM to retrieve a fresh thumbprint.
 
+## Delivery decisions for v1.4.0
+
+The proposed aspect checks cover registration risks. Existing mock tests
+exercise planned lifecycle actions. Delivery supplies live consumer evidence,
+pricing context and state reconciliation where applicable.
+
+[Proposed V1 YAML](delivery.yaml) illustrates the same decisions across
+different caller layouts. The draft describes the released interface and
+requires review before use.
+
+Start here when the requested outcome is one IAM registration for an approved
+issuer in one account. For example, the [basic caller](examples/basic/1-example.tf)
+supplies a path-based URL and one audience. The same inputs can lead to
+creation, import, reuse or a stop depending on ownership.
+
+### Resolve the target
+
+Confirm the approved AWS account and provider configuration, workspace,
+module address, exact issuer, complete audience set, tags and certificate
+policy. Compare current IAM inventory and Terraform state with the requested
+inputs. Verify the issuer's discovery endpoint and public signing keys with
+the issuer owner. Identify roles and consumers that depend on the registration.
+Record current settings and a recovery owner before making changes.
+
+| Observed state | Action | Acceptable plan for this scope |
+| --- | --- | --- |
+| Absence confirmed in IAM and state | Create once in the designated workspace | One provider creation, no unrelated changes |
+| Same owner and matching inputs | Reuse the registration | No resource changes |
+| Existing provider managed elsewhere | Reference it through its owner's approved handoff | No second registration or import |
+| Existing provider confirmed unmanaged | Obtain adoption approval, match the configuration and follow [import guidance](#import-and-changes) | Import only, then a clean plan before any separate update |
+| Same issuer, approved settings differ | Review every affected consumer and the exact audience, tag or thumbprint delta | Only the approved in-place update |
+| Issuer URL changes | Stop routine delivery and coordinate migration with the issuer and role owners | Replacement requires a separately reviewed transition and recovery plan |
+
+Missing evidence, ambiguous ownership, a state mismatch or an unexpected
+delete blocks the change. Ask the workspace owner to reconcile state. Route
+unsupported module behavior to the maintainer. Changes to discovery hosting,
+role trust or workload permissions need their own reviewed instructions.
+
+### Verify and recover
+
+After authorized execution, compare the observed ARN, exact issuer, complete
+audience set, tags and applicable certificate settings with the approved
+target. Verify both [outputs](#outputs), including path case and trailing
+slash, then require a clean repeat plan. Retain the revision, plan, run and
+sanitized results. For a workload access request, the caller must also prove
+the intended access and denial cases through its federation procedure.
+
+- **Creation** — On failure, reconcile IAM and state before retrying.
+  Require verified absence of dependents and explicit removal approval
+  before deleting a new registration.
+- **Import** — On an unexpected diff, stop before apply. Have the workspace
+  owner review the binding and correct state under the approved procedure.
+  Preserve the live provider.
+- **Update** — Review the prior approved values against current consumer
+  requirements. Restore only through a reviewed plan and repeat verification.
+  For explicit fingerprints follow [certificate handling](#certificate-handling).
+  Omitting the input cannot restore earlier values.
+- **Replacement or partial execution** — Pause dependent work. Escalate to
+  the migration owner with observed state and use the approved recovery plan.
+
 ## Import and changes
 
 Before creating a registration, check whether another workspace already owns
