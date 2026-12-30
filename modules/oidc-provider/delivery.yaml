@@ -41,3 +41,21 @@ recovery:
   - Reconcile partial state before retry. Preserve shared registrations and correct mistaken bindings with the owner.
   - Review prior values before restoration. Omitting thumbprints cannot reset saved values.
   - Require explicit removal approval and verified absence of dependents before deleting a new registration.
+
+# Proposed V1 review inputs for the registration alone.
+aspects:
+  availability:
+    risk: Replacement or audience removal can interrupt existing consumers.
+    check: Identify dependents and review continuity evidence before a disruptive change.
+  performance:
+    risk: Registration changes may coincide with failed or slow token exchanges.
+    check: For active consumers compare exchange latency and failures against baseline.
+  security:
+    risk: An unintended audience or issuer can change who may authenticate.
+    check: Compare the exact issuer and full audience set with the approved values.
+  cost:
+    risk: A wider plan may introduce billable dependencies beyond registration.
+    check: Inspect the scoped resource delta and refer additional services for target pricing.
+  data:
+    risk: Incorrect import can bind the wrong registration to state.
+    check: Match the ARN and workspace, preserve the prior binding and require a clean repeat plan.

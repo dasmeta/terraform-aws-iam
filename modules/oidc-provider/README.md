@@ -47,6 +47,10 @@ not clear saved values or ask IAM to retrieve a fresh thumbprint.
 
 ## Delivery decisions for v1.4.0
 
+The proposed aspect checks cover registration risks. Existing mock tests
+exercise planned lifecycle actions. Delivery supplies live consumer evidence,
+pricing context and state reconciliation where applicable.
+
 [Proposed V1 YAML](delivery.yaml) illustrates the same decisions across
 different caller layouts. The draft describes the released interface and
 requires review before use.
